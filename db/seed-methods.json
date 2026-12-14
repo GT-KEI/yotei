@@ -1,0 +1,590 @@
+{
+  "note": "工法別手配の初期データ（npm run db:setup で、工法が1件もないときだけ登録）",
+  "items": [
+    {
+      "name": "1.土採取",
+      "col": 1,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "2.室内配合試験",
+      "col": 2,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "3.六価クロム抽出試験",
+      "col": 3,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "4.施工計画書",
+      "col": 4,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "5.安全書類",
+      "col": 1,
+      "row": 2,
+      "billing": false
+    },
+    {
+      "name": "6.固化材注文",
+      "col": 2,
+      "row": 2,
+      "billing": false
+    },
+    {
+      "name": "7.水手配",
+      "col": 3,
+      "row": 2,
+      "billing": false
+    },
+    {
+      "name": "8.ワキタ手配",
+      "col": 4,
+      "row": 2,
+      "billing": false
+    },
+    {
+      "name": "9.自社施工手配",
+      "col": 1,
+      "row": 3,
+      "billing": false
+    },
+    {
+      "name": "1.検討＆設計",
+      "col": 1,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "2.材料見積",
+      "col": 2,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "3.見積書",
+      "col": 3,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "4.CPP協会承認",
+      "col": 1,
+      "row": 2,
+      "billing": false
+    },
+    {
+      "name": "5.地盤ネット承認",
+      "col": 2,
+      "row": 2,
+      "billing": false
+    },
+    {
+      "name": "6.地盤ネット承認",
+      "col": 3,
+      "row": 2,
+      "billing": false
+    },
+    {
+      "name": "7.社長承認",
+      "col": 4,
+      "row": 2,
+      "billing": false
+    },
+    {
+      "name": "8.材料注文",
+      "col": 1,
+      "row": 3,
+      "billing": false
+    },
+    {
+      "name": "1.固化材注文",
+      "col": 1,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "1.手配",
+      "col": 1,
+      "row": 1,
+      "billing": false
+    },
+    {
+      "name": "9.施工手配",
+      "col": 1,
+      "row": 3,
+      "billing": false
+    },
+    {
+      "name": "A.金額取り決め",
+      "col": 2,
+      "row": 4,
+      "billing": false
+    },
+    {
+      "name": "B.請求書",
+      "col": 3,
+      "row": 4,
+      "billing": false
+    },
+    {
+      "name": "C.施工報告書",
+      "col": 4,
+      "row": 4,
+      "billing": false
+    }
+  ],
+  "methods": [
+    {
+      "name": "一般柱状改良",
+      "sort": 0,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.土採取"
+        },
+        {
+          "col": 2,
+          "row": 1,
+          "item": "2.室内配合試験"
+        },
+        {
+          "col": 3,
+          "row": 1,
+          "item": "3.六価クロム抽出試験"
+        },
+        {
+          "col": 4,
+          "row": 1,
+          "item": "4.施工計画書"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "item": "5.安全書類"
+        },
+        {
+          "col": 2,
+          "row": 2,
+          "item": "6.固化材注文"
+        },
+        {
+          "col": 3,
+          "row": 2,
+          "item": "7.水手配"
+        },
+        {
+          "col": 4,
+          "row": 2,
+          "item": "8.ワキタ手配"
+        },
+        {
+          "col": 1,
+          "row": 3,
+          "item": "9.自社施工手配"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "ウルトラコラム",
+      "sort": 1,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.土採取"
+        },
+        {
+          "col": 2,
+          "row": 1,
+          "item": "2.室内配合試験"
+        },
+        {
+          "col": 3,
+          "row": 1,
+          "item": "3.六価クロム抽出試験"
+        },
+        {
+          "col": 4,
+          "row": 1,
+          "item": "4.施工計画書"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "item": "5.安全書類"
+        },
+        {
+          "col": 2,
+          "row": 2,
+          "item": "6.固化材注文"
+        },
+        {
+          "col": 3,
+          "row": 2,
+          "item": "7.水手配"
+        },
+        {
+          "col": 4,
+          "row": 2,
+          "item": "8.ワキタ手配"
+        },
+        {
+          "col": 1,
+          "row": 3,
+          "item": "9.自社施工手配"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "CPP工法(本社)",
+      "sort": 2,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.検討＆設計"
+        },
+        {
+          "col": 2,
+          "row": 1,
+          "item": "2.材料見積"
+        },
+        {
+          "col": 3,
+          "row": 1,
+          "item": "3.見積書"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "item": "4.CPP協会承認"
+        },
+        {
+          "col": 2,
+          "row": 2,
+          "item": "5.地盤ネット承認"
+        },
+        {
+          "col": 3,
+          "row": 2,
+          "item": "6.地盤ネット承認"
+        },
+        {
+          "col": 4,
+          "row": 2,
+          "item": "7.社長承認"
+        },
+        {
+          "col": 1,
+          "row": 3,
+          "item": "8.材料注文"
+        },
+        {
+          "col": 2,
+          "row": 3,
+          "item": "9.自社施工手配"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "SSB(システムプランニング)",
+      "sort": 3,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.土採取"
+        },
+        {
+          "col": 2,
+          "row": 1,
+          "item": "2.室内配合試験"
+        },
+        {
+          "col": 3,
+          "row": 1,
+          "item": "3.六価クロム抽出試験"
+        },
+        {
+          "col": 4,
+          "row": 1,
+          "item": "4.施工計画書"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "item": "5.安全書類"
+        },
+        {
+          "col": 2,
+          "row": 2,
+          "item": "6.固化材注文"
+        },
+        {
+          "col": 3,
+          "row": 2,
+          "item": "7.水手配"
+        },
+        {
+          "col": 1,
+          "row": 3,
+          "item": "9.施工手配"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "表層改良",
+      "sort": 4,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.土採取"
+        },
+        {
+          "col": 2,
+          "row": 1,
+          "item": "2.室内配合試験"
+        },
+        {
+          "col": 3,
+          "row": 1,
+          "item": "3.六価クロム抽出試験"
+        },
+        {
+          "col": 4,
+          "row": 1,
+          "item": "4.施工計画書"
+        },
+        {
+          "col": 1,
+          "row": 2,
+          "item": "5.安全書類"
+        },
+        {
+          "col": 2,
+          "row": 2,
+          "item": "6.固化材注文"
+        },
+        {
+          "col": 4,
+          "row": 2,
+          "item": "8.ワキタ手配"
+        },
+        {
+          "col": 1,
+          "row": 3,
+          "item": "9.自社施工手配"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "暁工法",
+      "sort": 5,
+      "slots": [
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "固化材のみ",
+      "sort": 6,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.固化材注文"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "SWS",
+      "sort": 7,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.手配"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "ボーリング調査",
+      "sort": 8,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.手配"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    },
+    {
+      "name": "平板載荷試験",
+      "sort": 9,
+      "slots": [
+        {
+          "col": 1,
+          "row": 1,
+          "item": "1.手配"
+        },
+        {
+          "col": 2,
+          "row": 4,
+          "item": "A.金額取り決め"
+        },
+        {
+          "col": 3,
+          "row": 4,
+          "item": "B.請求書"
+        },
+        {
+          "col": 4,
+          "row": 4,
+          "item": "C.施工報告書"
+        }
+      ]
+    }
+  ]
+}
