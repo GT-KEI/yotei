@@ -41,7 +41,7 @@ create table if not exists sites (
   days              int not null default 1 check (days >= 1),
   end_date          date not null,
   end_date_manual   boolean not null default false,
-  billing_cutoff    text not null default '',  -- 請求締日：'' = 未定 / 15日 / 20日 / 25日 / 末日
+  billing_cutoff    text not null default '',  -- 請求締日：'' = 未定 / 10日 / 15日 / 20日 / 25日 / 末日
   notes             text not null default '',
   status            text not null default '準備中' check (status in ('準備中','施工中','請求待機','完了')),
   created_by        int references users(id),
@@ -122,9 +122,9 @@ drop table if exists contractors;
 
 -- 請求締日の選択肢（未定 / 15日 / 20日 / 25日 / 末日）
 alter table sites drop constraint if exists sites_billing_cutoff_check;
-update sites set billing_cutoff = '' where billing_cutoff not in ('', '15日', '20日', '25日', '末日');
+update sites set billing_cutoff = '' where billing_cutoff not in ('', '10日', '15日', '20日', '25日', '末日');
 alter table sites add constraint sites_billing_cutoff_check
-  check (billing_cutoff in ('', '15日', '20日', '25日', '末日'));
+  check (billing_cutoff in ('', '10日', '15日', '20日', '25日', '末日'));
 
 -- 工法別の手配項目（どの工法でどの手配項目を使うか）
 create table if not exists method_items (

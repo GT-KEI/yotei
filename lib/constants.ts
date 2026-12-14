@@ -20,7 +20,7 @@ export const SLOT_COUNT = SLOT_COLS * SLOT_ROWS;
 
 export const BRANCHES = ["本社", "山形営業所"] as const;
 export const SITE_STATUSES = ["準備中", "施工中", "請求待機", "完了"] as const;
-export const CUTOFFS = ["15日", "20日", "25日", "末日"] as const;
+export const CUTOFFS = ["10日", "15日", "20日", "25日", "末日"] as const;
 export const ARR_STATUSES = ["未着手", "対応中", "完了", "対象外"] as const;
 export const TODO_CATEGORIES = ["会社", "検討＆見積", "報告書", "その他", "個人"] as const;
 export const ROLES = { admin: "管理者", user: "一般利用者", viewer: "閲覧のみ" } as const;
