@@ -55,9 +55,11 @@ async function MethodItems() {
         工法ごとに手配項目を16枠（4列×4行、現場画面の並びと同じ）に入力します。空欄の枠は使いません。現場で工法を選ぶと、その工法の手配項目が登録されます。
         手配の期限は、現場で「対応中」にしてから入力します（未着手は空欄）。
         保存すると進行中の現場にも反映されます（外した項目は「未着手・メモなし」のものだけ削除し、作業済みの記録は残します）。
-        現場で使っていない工法は「削除」できます（削除は保存を押さなくてもすぐ反映）。
+        「複写」を押すと、その工法の手配項目を写した新しい工法「〇〇（複写）」が一番下にでき、名前を直して使えます。現場で使っていない工法は「削除」できます（複写・削除は保存を押さなくてもすぐ反映。先に他の変更を保存してください）。
       </p>
       <ActionForm action={saveMethodItems}>
+        {/* Enter キーで送信したときは「保存」扱いにする（複写・削除ボタンより先に置く） */}
+        <button type="submit" className="default-submit" tabIndex={-1} aria-hidden="true">保存</button>
         <div className="table-wrap">
           <table className="table method-items">
             <thead>
@@ -69,7 +71,9 @@ async function MethodItems() {
                   <td><input type="number" name={`sort_${m.id}`} defaultValue={m.sort} className="num" aria-label="並び順" /></td>
                   <td><input name={`name_${m.id}`} defaultValue={m.name} required aria-label="工法名" /></td>
                   <td><Slots k={String(m.id)} value={(c, r) => slotMap.get(`${m.id}_${c}_${r}`) ?? ""} /></td>
-                  <td><ConfirmButton className="btn small danger" name="delete_method" value={m.id}
+                  <td className="nowrap"><button className="btn small" name="copy_method" value={m.id}
+                    title="この工法の手配項目を写した新しい工法を作る">複写</button>{" "}
+                    <ConfirmButton className="btn small danger" name="delete_method" value={m.id}
                     message={`「${m.name}」を削除しますか？（工法別手配も削除されます）`}>削除</ConfirmButton></td>
                 </tr>
               ))}

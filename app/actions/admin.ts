@@ -51,6 +51,8 @@ export async function saveMethodItems(fd: FormData): Promise<ActionResult> {
   const u = await requireAdmin();
   const delId = int(fd, "delete_method");
   if (delId) return deleteMethod(u, delId);
+  const copyId = int(fd, "copy_method");
+  if (copyId) return copyMethod(u, copyId);
   const methods = await sql<{ id: number; name: string }[]>`select id, name from methods`;
   for (const m of methods) if (!str(fd, `name_${m.id}`)) return { error: "工法名が空欄の行があります" };
   const newName = str(fd, "name_new");
@@ -117,4 +119,23 @@ async function deleteMethod(u: Awaited<ReturnType<typeof requireAdmin>>, id: num
   await audit(u, `工法削除「${m.name}」`, "methods", id);
   revalidatePath("/", "layout");
   return { ok: `「${m.name}」を削除しました` };
+}
+
+/** 工法を複写（工法別手配の枠もそのまま写す）。名前は「〇〇（複写）」、並び順は最後 */
+async function copyMethod(u: Awaited<ReturnType<typeof requireAdmin>>, id: number): Promise<ActionResult> {
+  const [m] = await sql<{ name: string }[]>`select name from methods where id = ${id}`;
+  if (!m) return { error: "工法が見つかりません" };
+  const names = new Set((await sql<{ name: string }[]>`select name from methods`).map((r) => r.name));
+  let name = `${m.name}（複写）`;
+  for (let i = 2; names.has(name); i++) name = `${m.name}（複写${i}）`;
+  const newId = await sql.begin(async (tx) => {
+    const [r] = await tx<{ id: number }[]>`insert into methods (name, sort)
+      values (${name}, (select coalesce(max(sort), 0) + 1 from methods)) returning id`;
+    await tx`insert into method_items (method_id, item_id, col_no, row_no)
+      select ${r.id}, item_id, col_no, row_no from method_items where method_id = ${id}`;
+    return r.id;
+  });
+  await audit(u, `工法複写「${m.name}」→「${name}」`, "methods", newId);
+  revalidatePath("/", "layout");
+  return { ok: `「${m.name}」を複写して「${name}」を作りました。工法名を直して保存してください` };
 }

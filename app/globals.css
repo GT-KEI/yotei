@@ -375,3 +375,4 @@ a { color: var(--primary); }
 /* スケジュール上の ToDo */
 .ev-todo { border: 1px solid #f5c2cc; cursor: pointer; }
 .todo-cat { font-size: 11px; background: #eef2f7; color: var(--muted); border-radius: 8px; padding: 0 8px; white-space: nowrap; }
+.default-submit { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
