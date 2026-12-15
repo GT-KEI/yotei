@@ -376,3 +376,16 @@ a { color: var(--primary); }
 .ev-todo { border: 1px solid #f5c2cc; cursor: pointer; }
 .todo-cat { font-size: 11px; background: #eef2f7; color: var(--muted); border-radius: 8px; padding: 0 8px; white-space: nowrap; }
 .default-submit { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* 現場一覧：手配チェック付き表示 */
+.table tr.has-checks td { border-bottom: 0; }
+.table tr.check-row td { padding-top: 0; }
+.check-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.check-legend { margin-bottom: 8px; }
+.check-chip { font-size: 12px; padding: 1px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; max-width: 100%; }
+.check-memo { margin-left: 6px; padding-left: 6px; border-left: 1px solid rgba(0, 0, 0, .25); color: var(--text); font-weight: normal; overflow-wrap: anywhere; }
+.check-chip.s-未着手 { background: #fdecef; border-color: #eba9b7; }
+.check-chip.s-対応中 { background: #fff8e1; border-color: #ffd54f; }
+.check-chip.s-完了 { background: #e7f5e7; border-color: #a5d6a7; }
+.check-chip.s-対象外 { background: #f2f2f2; color: #767676; text-decoration: line-through; }
+.check-chip.overdue { border-color: var(--danger); color: var(--danger); font-weight: 600; }

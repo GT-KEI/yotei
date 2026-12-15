@@ -1,15 +1,19 @@
+import { Fragment } from "react";
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { canEdit, requireUser } from "@/lib/auth";
 import { siteSelect, type SiteRow } from "@/lib/sites";
-import { SITE_STATUSES } from "@/lib/constants";
-import { addDays, mdw, today as getToday } from "@/lib/dates";
+import { ARR_STATUSES, SITE_STATUSES } from "@/lib/constants";
+import { addDays, md, mdw, today as getToday } from "@/lib/dates";
+
+type Check = { id: number; site_id: number; name: string; status: string; due_date: string | null; memo: string };
 
 export default async function SitesPage({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   const u = await requireUser();
   const sp = await searchParams;
   const q = sp.q?.trim() ?? "";
   const status = (SITE_STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status! : "";
+  const withChecks = sp.view === "check"; // 現場ごとに手配チェックの行を表示
 
   const today = getToday();
   const soon = addDays(today, 7); // 開始日がこの日までなら強調
@@ -23,6 +27,14 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
     where true ${where}
     ${status ? sql`and s.status = ${status}` : sql``}
     order by s.start_date, s.id`;
+  // 手配チェック（現場詳細と同じ並び。項目名なしは除く）
+  const checks = withChecks && sites.length ? await sql<Check[]>`
+    select a.id, a.site_id, i.name, a.status, a.due_date, a.memo
+    from arrangements a join arrangement_items i on i.id = a.item_id
+    where a.site_id in ${sql(sites.map((s) => s.id))} and not a.hidden and btrim(i.name, ' 　') <> ''
+    order by a.site_id, coalesce(a.row_no, i.row_no), coalesce(a.col_no, i.col_no), a.id` : [];
+  const checksOf = new Map<number, Check[]>();
+  for (const c of checks) checksOf.set(c.site_id, [...(checksOf.get(c.site_id) ?? []), c]);
   const counts = await sql<{ status: string; n: number }[]>`
     select s.status, count(*)::int as n from sites s left join methods m on m.id = s.method_id
     where true ${where} group by s.status`;
@@ -32,10 +44,11 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
     { key: "", label: "すべて", n: total },
     ...SITE_STATUSES.map((st) => ({ key: st as string, label: st as string, n: cnt.get(st) ?? 0 })),
   ];
-  const hrefOf = (st: string) => {
+  const hrefOf = (st: string, check = withChecks) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
     p.set("status", st);
+    if (check) p.set("view", "check");
     return `/sites?${p}`;
   };
 
@@ -43,7 +56,13 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
     <>
       <div className="toolbar">
         <h1 className="title">現場一覧 <small className="muted">{sites.length}件</small></h1>
-        {canEdit(u) && <Link className="btn primary" href="/sites/new">＋新規現場</Link>}
+        <div className="group">
+          <div className="seg" role="group" aria-label="表示の切り替え">
+            <Link href={hrefOf(status, false)} className={withChecks ? "" : "active"} aria-current={withChecks ? undefined : "true"}>一覧</Link>
+            <Link href={hrefOf(status, true)} className={withChecks ? "active" : ""} aria-current={withChecks ? "true" : undefined}>手配チェック付き</Link>
+          </div>
+          {canEdit(u) && <Link className="btn primary" href="/sites/new">＋新規現場</Link>}
+        </div>
       </div>
       <div className="tabs">
         {tabs.map((t) => (
@@ -55,8 +74,14 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
       <form className="filters">
         <input name="q" defaultValue={q} placeholder="現場名・取引先・担当者・備考で検索" />
         <input type="hidden" name="status" value={status} />
+        {withChecks && <input type="hidden" name="view" value="check" />}
         <button className="btn">検索</button>
       </form>
+      {withChecks && (
+        <div className="check-chips check-legend">
+          {ARR_STATUSES.map((st) => <span key={st} className={`check-chip s-${st}`}>{st === "完了" && "✓ "}{st}</span>)}
+        </div>
+      )}
       <div className="table-wrap">
         <table className="table">
           <thead>
@@ -65,8 +90,11 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
           <tbody>
             {sites.map((s) => {
               const pct = s.total_count ? Math.round((s.done_count / s.total_count) * 100) : 0;
+              const rowCls = s.start_date >= today && s.start_date <= soon ? "row-soon" : "";
+              const list = checksOf.get(s.id) ?? [];
               return (
-                <tr key={s.id} className={s.start_date >= today && s.start_date <= soon ? "row-soon" : ""}>
+                <Fragment key={s.id}>
+                <tr className={`${rowCls} ${withChecks ? "has-checks" : ""}`}>
                   <td className="nowrap">{mdw(s.start_date)}〜{s.end_date ? mdw(s.end_date) : ""}<br /><small>施工日数 {s.days}日</small></td>
                   <td><Link href={`/sites/${s.id}`}><b>{s.name}</b></Link><br /><small className="muted">{s.code}　{s.branch}</small></td>
                   <td>{s.contractor_name}<br /><small>{s.contractor_person}</small></td>
@@ -78,6 +106,28 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                   <td className="nowrap">{s.billing_cutoff || <span className="muted">未定</span>}</td>
                   <td><span className={`badge st-${s.status}`}>{s.status}</span></td>
                 </tr>
+                {withChecks && (
+                  <tr className={`check-row ${rowCls}`}>
+                    <td colSpan={7}>
+                      <div className="check-chips">
+                        {list.map((c) => {
+                          const open = c.status === "未着手" || c.status === "対応中";
+                          const over = open && c.due_date && c.due_date < today;
+                          return (
+                            <span key={c.id} className={`check-chip s-${c.status} ${over ? "overdue" : ""}`}
+                              title={`${c.name}：${c.status}${c.due_date ? `（期限 ${mdw(c.due_date)}）` : ""}`}>
+                              {c.status === "完了" && "✓ "}{c.name}
+                              {open && c.due_date && <small> {over ? "期限切れ " : "〜"}{md(c.due_date)}</small>}
+                              {c.memo.trim() && <span className="check-memo">{c.memo.trim()}</span>}
+                            </span>
+                          );
+                        })}
+                        {list.length === 0 && <span className="muted">手配項目はありません</span>}
+                      </div>
+                    </td>
+                  </tr>
+                )}
+                </Fragment>
               );
             })}
             {sites.length === 0 && <tr><td colSpan={7} className="muted">該当する現場はありません</td></tr>}
