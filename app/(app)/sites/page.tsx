@@ -1,10 +1,12 @@
-import { Fragment } from "react";
 import Link from "next/link";
 import { sql } from "@/lib/db";
 import { canEdit, requireUser } from "@/lib/auth";
 import { siteSelect, type SiteRow } from "@/lib/sites";
-import { ARR_STATUSES, SITE_STATUSES } from "@/lib/constants";
-import { addDays, md, mdw, today as getToday } from "@/lib/dates";
+import { SITE_STATUSES } from "@/lib/constants";
+import { arrParam, parseArrs, parseStatuses, statusParam } from "@/lib/siteFilter";
+import { addDays, md, mdw, today as getToday, ymdJa } from "@/lib/dates";
+import { PrintButton } from "@/components/PrintButton";
+import { SiteFilters } from "@/components/SiteFilters";
 
 type Check = { id: number; site_id: number; name: string; status: string; due_date: string | null; memo: string };
 
@@ -12,8 +14,9 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const u = await requireUser();
   const sp = await searchParams;
   const q = sp.q?.trim() ?? "";
-  const status = (SITE_STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status! : "";
+  const statuses = parseStatuses(sp.status); // 表示する現場の状態（初期値は完了以外）
   const withChecks = sp.view === "check"; // 現場ごとに手配チェックの行を表示
+  const arrs = parseArrs(sp.arr); // 表示する手配の状態（初期値は未着手と対応中）
 
   const today = getToday();
   const soon = addDays(today, 7); // 開始日がこの日までなら強調
@@ -25,7 +28,7 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const sites = await sql<SiteRow[]>`
     ${siteSelect()}
     where true ${where}
-    ${status ? sql`and s.status = ${status}` : sql``}
+    and s.status = any(${statuses})
     order by s.start_date, s.id`;
   // 手配チェック（現場詳細と同じ並び。項目名なしは除く）
   const checks = withChecks && sites.length ? await sql<Check[]>`
@@ -38,62 +41,57 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
   const counts = await sql<{ status: string; n: number }[]>`
     select s.status, count(*)::int as n from sites s left join methods m on m.id = s.method_id
     where true ${where} group by s.status`;
-  const cnt = new Map(counts.map((c) => [c.status, c.n]));
-  const total = counts.reduce((t, c) => t + c.n, 0);
-  const tabs = [
-    { key: "", label: "すべて", n: total },
-    ...SITE_STATUSES.map((st) => ({ key: st as string, label: st as string, n: cnt.get(st) ?? 0 })),
-  ];
-  const hrefOf = (st: string, check = withChecks) => {
+  const statusLabel = statuses.length === SITE_STATUSES.length ? "すべて" : statuses.join("・") || "なし";
+  const stParam = statusParam(statuses);
+  const aParam = withChecks ? arrParam(arrs) : "";
+  const viewHref = (check: boolean) => {
     const p = new URLSearchParams();
     if (q) p.set("q", q);
-    p.set("status", st);
+    if (stParam) p.set("status", stParam);
     if (check) p.set("view", "check");
+    if (check && aParam) p.set("arr", aParam);
     return `/sites?${p}`;
   };
 
   return (
-    <>
+    <div className="print-page sites-print">
+      {/* この画面を印刷・PDF出力するときだけ A4 縦にする */}
+      <style>{"@page { size: A4 portrait; margin: 10mm; }"}</style>
       <div className="toolbar">
         <h1 className="title">現場一覧 <small className="muted">{sites.length}件</small></h1>
         <div className="group">
           <div className="seg" role="group" aria-label="表示の切り替え">
-            <Link href={hrefOf(status, false)} className={withChecks ? "" : "active"} aria-current={withChecks ? undefined : "true"}>一覧</Link>
-            <Link href={hrefOf(status, true)} className={withChecks ? "active" : ""} aria-current={withChecks ? "true" : undefined}>手配チェック付き</Link>
+            <Link href={viewHref(false)} className={withChecks ? "" : "active"} aria-current={withChecks ? undefined : "true"}>一覧</Link>
+            <Link href={viewHref(true)} className={withChecks ? "active" : ""} aria-current={withChecks ? "true" : undefined}>手配チェック付き</Link>
           </div>
+          <PrintButton fileName={`現場一覧_${statusLabel}_${today}`} disabled={sites.length === 0} />
           {canEdit(u) && <Link className="btn primary" href="/sites/new">＋新規現場</Link>}
         </div>
       </div>
-      <div className="tabs">
-        {tabs.map((t) => (
-          <Link key={t.key} href={hrefOf(t.key)} className={t.key === status ? "active" : ""}>
-            {t.label} <small className="muted">{t.n}</small>
-          </Link>
-        ))}
-      </div>
+      <p className="print-only">
+        状態：{statusLabel}{q && `　検索：${q}`}　出力日：{ymdJa(today)}
+      </p>
       <form className="filters">
         <input name="q" defaultValue={q} placeholder="現場名・取引先・担当者・備考で検索" />
-        <input type="hidden" name="status" value={status} />
+        {stParam && <input type="hidden" name="status" value={stParam} />}
         {withChecks && <input type="hidden" name="view" value="check" />}
+        {aParam && <input type="hidden" name="arr" value={aParam} />}
         <button className="btn">検索</button>
       </form>
-      {withChecks && (
-        <div className="check-chips check-legend">
-          {ARR_STATUSES.map((st) => <span key={st} className={`check-chip s-${st}`}>{st === "完了" && "✓ "}{st}</span>)}
-        </div>
-      )}
+      <SiteFilters statuses={statuses} arrs={withChecks ? arrs : null}
+        counts={Object.fromEntries(counts.map((c) => [c.status, c.n]))} />
       <div className="table-wrap">
         <table className="table">
           <thead>
             <tr><th>開始日〜完了日</th><th>現場名</th><th>取引先・担当</th><th>工法・数量</th><th>手配</th><th>請求日</th><th>状態</th></tr>
           </thead>
-          <tbody>
             {sites.map((s) => {
               const pct = s.total_count ? Math.round((s.done_count / s.total_count) * 100) : 0;
               const rowCls = s.start_date >= today && s.start_date <= soon ? "row-soon" : "";
-              const list = checksOf.get(s.id) ?? [];
+              const all = checksOf.get(s.id) ?? [];
+              const list = all.filter((c) => arrs.includes(c.status));
               return (
-                <Fragment key={s.id}>
+                <tbody key={s.id}>
                 <tr className={`${rowCls} ${withChecks ? "has-checks" : ""}`}>
                   <td className="nowrap">{mdw(s.start_date)}〜{s.end_date ? mdw(s.end_date) : ""}<br /><small>施工日数 {s.days}日</small></td>
                   <td><Link href={`/sites/${s.id}`}><b>{s.name}</b></Link><br /><small className="muted">{s.code}　{s.branch}</small></td>
@@ -122,18 +120,17 @@ export default async function SitesPage({ searchParams }: { searchParams: Promis
                             </span>
                           );
                         })}
-                        {list.length === 0 && <span className="muted">手配項目はありません</span>}
+                        {list.length === 0 && <span className="muted">{all.length ? "選んだ状態の手配はありません" : "手配項目はありません"}</span>}
                       </div>
                     </td>
                   </tr>
                 )}
-                </Fragment>
+                </tbody>
               );
             })}
-            {sites.length === 0 && <tr><td colSpan={7} className="muted">該当する現場はありません</td></tr>}
-          </tbody>
+            {sites.length === 0 && <tbody><tr><td colSpan={7} className="muted">該当する現場はありません</td></tr></tbody>}
         </table>
       </div>
-    </>
+    </div>
   );
 }

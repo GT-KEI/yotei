@@ -7,6 +7,7 @@ import {
 import { CalendarGrid } from "@/components/CalendarGrid";
 import { EventList } from "@/components/EventList";
 import { Legend } from "@/components/Legend";
+import { PrintButton } from "@/components/PrintButton";
 
 type View = "month" | "week" | "day";
 
@@ -46,9 +47,13 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
   for (let w = from; w <= to; w = addDays(w, 7)) weeks.push(w);
   const href = (v: View, d: string) => `/?view=${v}&date=${d}`;
   const editable = canEdit(u);
+  const printName = `スケジュール_${{ month: title, week: `${from}〜${to}`, day: date }[view]}`;
 
   return (
-    <>
+    <div className="print-page cal-print">
+      {/* この画面を印刷するときだけ A4 横にする */}
+      <style>{"@page { size: A4 landscape; margin: 10mm; }"}</style>
+      <p className="print-only"><b>スケジュール　{title}</b>　出力日：{ymdJa(today)}</p>
       <div className="toolbar">
         <div className="group">
           <Link className="btn" href={href(view, prev)} aria-label="前へ">◀</Link>
@@ -64,6 +69,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               </Link>
             ))}
           </div>
+          <PrintButton fileName={printName} />
           {editable && <Link className="btn primary" href={`/events/new?date=${view === "month" && date.slice(0, 7) !== today.slice(0, 7) ? date : today}`}>＋予定</Link>}
         </div>
       </div>
@@ -89,6 +95,6 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
           </div>
         </>
       )}
-    </>
+    </div>
   );
 }

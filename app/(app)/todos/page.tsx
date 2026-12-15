@@ -12,10 +12,5 @@ export default async function TodosPage() {
       and (not t.done or t.done_at > now() - interval '30 days')
     order by t.done, t.due_date nulls last, t.id`;
 
-  return (
-    <>
-      <div className="toolbar"><h1 className="title">ToDoリスト</h1></div>
-      <TodoList todos={todos} today={getToday()} editable={canEdit(u)} />
-    </>
-  );
+  return <TodoList todos={todos} today={getToday()} editable={canEdit(u)} />;
 }

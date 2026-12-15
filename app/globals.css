@@ -382,6 +382,11 @@ a { color: var(--primary); }
 .table tr.check-row td { padding-top: 0; }
 .check-chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .check-legend { margin-bottom: 8px; }
+.check-legend label { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; cursor: pointer; }
+.check-legend label input { width: auto; margin: 0; }
+.check-legend label.off { opacity: .55; }
+.check-legend { align-items: center; }
+.legend-name { font-size: 12px; color: var(--muted); margin-right: 4px; }
 .check-chip { font-size: 12px; padding: 1px 8px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: #fff; max-width: 100%; }
 .check-memo { margin-left: 6px; padding-left: 6px; border-left: 1px solid rgba(0, 0, 0, .25); color: var(--text); font-weight: normal; overflow-wrap: anywhere; }
 .check-chip.s-未着手 { background: #fdecef; border-color: #eba9b7; }
@@ -389,3 +394,56 @@ a { color: var(--primary); }
 .check-chip.s-完了 { background: #e7f5e7; border-color: #a5d6a7; }
 .check-chip.s-対象外 { background: #f2f2f2; color: #767676; text-decoration: line-through; }
 .check-chip.overdue { border-color: var(--danger); color: var(--danger); font-weight: 600; }
+
+/* 印刷・PDF出力 */
+.print-only { display: none; }
+@media print {
+  html, body { background: #fff; }
+  .sidebar { display: none; }
+  .shell { display: block; min-height: 0; background: none; }
+  .container { padding: 0; max-width: none; }
+  .print-page { font-size: 11px; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-page .print-only { display: block; margin: 0 0 6px; }
+  .print-page .toolbar .group, .sites-print .filters { display: none; }
+  .sites-print .check-legend input, .sites-print .check-legend .off, .sites-print .site-status { display: none; }
+  .print-page .toolbar { margin-bottom: 2px; }
+  .print-page .toolbar .title { margin: 0; font-size: 18px; }
+  .sites-print small, .sites-print .check-chip { font-size: 10px; }
+  .sites-print .table-wrap { overflow: visible; border: 0; border-radius: 0; box-shadow: none; }
+  .sites-print .table th, .sites-print .table td { padding: 4px 6px; border-bottom-color: #bbb; }
+  .sites-print .table thead { display: table-header-group; }
+  .sites-print .table tbody { break-inside: avoid; }
+  .sites-print .table a { color: var(--text); }
+  /* A4 縦に収まる列幅（一覧・手配チェック付きで共通） */
+  .sites-print .table { table-layout: fixed; width: 100%; min-width: 0; }
+  .sites-print .table th:nth-child(1) { width: 17%; }
+  .sites-print .table th:nth-child(2) { width: 19%; }
+  .sites-print .table th:nth-child(3) { width: 12%; }
+  .sites-print .table th:nth-child(4) { width: 19%; }
+  .sites-print .table th:nth-child(5) { width: 15.5%; }
+  .sites-print .table th:nth-child(6) { width: 7.5%; }
+  .sites-print .table th:nth-child(7) { width: 10%; }
+  /* ToDoリスト（区分ごとにまとめる） */
+  .todos-print .card.todos { display: none; }
+  .todos-print .print-group { margin-bottom: 14px; }
+  .todos-print .print-group h2 { margin: 0; padding: 3px 6px; font-size: 13px; background: #e5e9ef; border-bottom: 1px solid #bbb; break-after: avoid; }
+  .todos-print .todo { flex-wrap: nowrap; padding: 5px 6px; border-bottom-color: #bbb; break-inside: avoid; }
+  .todos-print .print-check { flex: none; width: 14px; height: 14px; border: 1px solid #666; border-radius: 2px; background: #fff; font-size: 11px; line-height: 12px; text-align: center; }
+  .todos-print .todo-text { min-width: 0; overflow-wrap: anywhere; }
+  .todos-print .todo-due { flex: none; width: 120px; padding: 0; text-align: center; font-size: 11px; }
+  .todos-print .todo small { flex: none; width: 90px; font-size: 10px; }
+  /* スケジュール（A4 横。用紙の高さいっぱいに広げ、予定名は折り返して全部出す） */
+  .cal-print .toolbar, .cal-print .hint, .cal-print .mobile-only { display: none; }
+  .cal-print .desktop-only { display: block; }
+  .cal-print .print-only b { font-size: 18px; }
+  .cal-print .legend { margin-bottom: 4px; }
+  .cal-print .legend .chip { font-size: 10px; padding: 1px 8px; }
+  .cal-print .calendar { --spare: 3px; display: flex; flex-direction: column; min-height: calc(190mm - 64px); border: 1px solid #999; border-radius: 0; box-shadow: none; overflow: visible; }
+  .cal-print .cal-head div { padding: 1px; }
+  .cal-print .calendar .week { flex: 1 0 auto; min-height: 60px; break-inside: avoid; }
+  .cal-print .cal-head, .cal-print .week { border-bottom: 0; }
+  .cal-print .day { border-top: 1px solid #999; }
+  .cal-print .ev { white-space: normal; overflow-wrap: anywhere; font-size: 10.5px; line-height: 1.3; }
+  .cal-print .calendar.tall .ev { font-size: 12px; }
+  .cal-print .evlist { border: 1px solid #bbb; border-radius: 0; box-shadow: none; }
+}

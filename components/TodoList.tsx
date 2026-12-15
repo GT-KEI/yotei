@@ -1,8 +1,9 @@
 "use client";
 import { useOptimistic, useState, useTransition } from "react";
 import { deleteDoneTodos, deleteTodo, saveTodo, toggleTodo } from "@/app/actions/todos";
-import { mdw } from "@/lib/dates";
+import { mdw, ymdJa } from "@/lib/dates";
 import { TODO_CATEGORIES } from "@/lib/constants";
+import { PrintButton } from "@/components/PrintButton";
 
 const ALL = "全て";
 
@@ -39,9 +40,18 @@ export function TodoList({ todos, today, editable }: { todos: Todo[]; today: str
   const openCount = (c: string) => view.filter((t) => (c === ALL || t.category === c) && !t.done).length;
   const weekLater = new Date(Date.parse(today + "T00:00:00Z") + 7 * 86400000).toISOString().slice(0, 10);
 
+  // 期限切れ・7日以内の強調
+  const stateOf = (t: Todo) => {
+    const overdue = !t.done && !!t.due_date && t.due_date < today;
+    const soon = !t.done && !overdue && !!t.due_date && t.due_date <= weekLater;
+    return { overdue, cls: `todo ${t.done ? "done" : ""} ${overdue ? "overdue" : ""} ${soon ? "soon" : ""}` };
+  };
+  // 印刷は区分ごとにまとめる
+  const printed = showDone ? [...open, ...done] : open;
+  const groups = TODO_CATEGORIES.map((c) => ({ name: c, list: printed.filter((t) => t.category === c) })).filter((g) => g.list.length > 0);
+
   const row = (t: Todo) => {
-    const overdue = !t.done && t.due_date && t.due_date < today;
-    const soon = !t.done && !overdue && t.due_date && t.due_date <= weekLater;
+    const { overdue, cls } = stateOf(t);
     if (editing === t.id) {
       return (
         <li key={t.id} className="todo editing">
@@ -67,7 +77,7 @@ export function TodoList({ todos, today, editable }: { todos: Todo[]; today: str
       );
     }
     return (
-      <li key={t.id} className={`todo ${t.done ? "done" : ""} ${overdue ? "overdue" : ""} ${soon ? "soon" : ""}`}>
+      <li key={t.id} className={cls}>
         <input
           type="checkbox"
           checked={t.done}
@@ -94,6 +104,18 @@ export function TodoList({ todos, today, editable }: { todos: Todo[]; today: str
   };
 
   return (
+    <div className="print-page todos-print">
+    {/* この画面を印刷するときだけ A4 縦にする */}
+    <style>{"@page { size: A4 portrait; margin: 10mm; }"}</style>
+    <div className="toolbar">
+      <h1 className="title">ToDoリスト</h1>
+      <div className="group">
+        <PrintButton fileName={`ToDoリスト_${tab}_${today}`} disabled={printed.length === 0} />
+      </div>
+    </div>
+    <p className="print-only">
+      区分：{tab}　未完了：{open.length}件{showDone && done.length > 0 && `　完了：${done.length}件`}　出力日：{ymdJa(today)}
+    </p>
     <section className="card todos">
       <div className="head-row">
         <span />
@@ -160,5 +182,26 @@ export function TodoList({ todos, today, editable }: { todos: Todo[]; today: str
         {showDone && done.map(row)}
       </ul>
     </section>
+    <div className="print-only">
+      {groups.map((g) => (
+        <section key={g.name} className="print-group">
+          <h2>{g.name} <small className="muted">{g.list.length}件</small></h2>
+          <ul className="todo-list">
+            {g.list.map((t) => {
+              const { overdue, cls } = stateOf(t);
+              return (
+                <li key={t.id} className={cls}>
+                  <span className="print-check">{t.done ? "✓" : ""}</span>
+                  <span className="todo-text">{t.content}</span>
+                  {t.due_date && <span className="todo-due">{overdue ? "期限切れ " : ""}{mdw(t.due_date)}</span>}
+                  <small className="muted">{t.done ? `完了：${t.done_by_name ?? ""}` : t.creator}</small>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+    </div>
   );
 }

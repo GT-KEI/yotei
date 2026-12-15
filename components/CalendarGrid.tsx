@@ -90,7 +90,7 @@ export function CalendarGrid({
           <div
             key={ws}
             className="week"
-            style={{ gridTemplateRows: `1.6em repeat(${laneCount}, auto) minmax(${tall ? "8em" : "1.6em"}, 1fr)` }}
+            style={{ gridTemplateRows: `1.6em repeat(${laneCount}, auto) minmax(var(--spare, ${tall ? "8em" : "1.6em"}), 1fr)` }}
             onDragOver={editable ? (e) => e.preventDefault() : undefined}
             onDrop={editable ? (e) => onDrop(e, ws) : undefined}
           >
