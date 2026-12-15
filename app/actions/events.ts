@@ -9,7 +9,7 @@ import { errorMessage, int, oneOf, str, type ActionResult } from "@/lib/form";
 import { recalcDueDates } from "@/lib/sites";
 
 type Ev = { id: number; start_date: string; end_date: string; site_id: number | null; is_site_main: boolean;
-  visibility: string; created_by: number | null; title: string };
+  visibility: string; created_by: number | null; title: string; category: string };
 
 async function loadEditable(u: User, id: number | null) {
   const [e] = await sql<Ev[]>`select * from events where id = ${id}`;
@@ -18,7 +18,7 @@ async function loadEditable(u: User, id: number | null) {
   return e;
 }
 
-/** 現場の施工予定が動いたら、現場の施工日も合わせる */
+/** 現場の予定（施工・調査）が動いたら、現場の施工日も合わせる */
 async function syncSiteFromEvent(tx: Db, siteId: number, start: string, end: string, userId: number) {
   await tx`update sites set start_date = ${start}, end_date = ${end}, updated_by = ${userId}, updated_at = now() where id = ${siteId}`;
   await recalcDueDates(tx, siteId);
@@ -38,7 +38,7 @@ export async function saveEvent(fd: FormData): Promise<ActionResult> {
   let eventId: number;
   try {
     const current = id ? await loadEditable(u, id) : null;
-    const category = current?.is_site_main ? "施工" : oneOf(str(fd, "category"), CATEGORIES);
+    const category = current?.is_site_main ? current.category : oneOf(str(fd, "category"), CATEGORIES);
     if (!category) return { error: "区分を選択してください" };
     const values = {
       start_date: start,
@@ -120,7 +120,7 @@ export async function deleteEvent(fd: FormData): Promise<ActionResult> {
     // 自分の非公開予定は本人が削除可。それ以外は管理者のみ
     const own = e.visibility === "private" && e.created_by === u.id;
     if (!own) await requireAdmin();
-    if (e.is_site_main) return { error: "施工予定は現場から管理します（不要な場合は現場を削除してください）" };
+    if (e.is_site_main) return { error: "この予定は現場から管理します（不要な場合は現場を削除してください）" };
     await sql`delete from events where id = ${id}`;
     await audit(u, "予定削除", "events", id, { title: e.title, start: e.start_date });
   } catch (e) {

@@ -22,6 +22,16 @@ const run = (args, opts = {}) => {
 const stopAll = () => children.forEach((c) => c.kill());
 process.on("SIGINT", () => { stopAll(); process.exit(0); });
 
+// 二重起動の防止（同じ .pglite を2つのプロセスで開くとデータが壊れる）
+const inUse = await new Promise((r) => {
+  const s = net.connect(PORT, "127.0.0.1", () => { s.end(); r(true); });
+  s.on("error", () => r(false));
+});
+if (inUse) {
+  console.error("すでに起動しています。http://localhost:3000 を開いてください");
+  process.exit(1);
+}
+
 run(["node_modules/@electric-sql/pglite-socket/dist/scripts/server.js", "--db=./.pglite", `--port=${PORT}`, "--max-connections=10"]);
 
 // DB の起動待ち

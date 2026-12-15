@@ -19,6 +19,8 @@ export const SLOT_ROWS = 4;
 export const SLOT_COUNT = SLOT_COLS * SLOT_ROWS;
 
 export const BRANCHES = ["本社", "山形営業所"] as const;
+/** 現場の予定をスケジュールに出すときの区分（先頭が初期値） */
+export const SITE_EVENT_CATEGORIES = ["施工", "調査"] as const;
 export const SITE_STATUSES = ["準備中", "施工中", "請求待機", "完了"] as const;
 export const CUTOFFS = ["10日", "15日", "20日", "25日", "末日"] as const;
 export const ARR_STATUSES = ["未着手", "対応中", "完了", "対象外"] as const;

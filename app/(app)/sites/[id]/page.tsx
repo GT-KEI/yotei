@@ -38,7 +38,7 @@ export default async function SitePage({ params }: { params: Promise<{ id: strin
       </div>
       <p className="summary">
         {site.contractor_name}{site.contractor_person && `（${site.contractor_person}）`}　
-        施工 {mdw(site.start_date)}〜{mdw(site.end_date)}　施工日数 {site.days}日　
+        {site.event_category} {mdw(site.start_date)}〜{mdw(site.end_date)}　施工日数 {site.days}日　
         {site.method_name} {site.spec}　
         手配 <b>{site.done_count}/{site.total_count}</b> 完了
       </p>

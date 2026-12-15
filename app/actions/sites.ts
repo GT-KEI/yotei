@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { sql } from "@/lib/db";
 import { audit, canBilling, requireAdmin, requireEditor } from "@/lib/auth";
 import { isDate } from "@/lib/dates";
-import { ARR_STATUSES, BRANCHES, CUTOFFS, SITE_STATUSES, SLOT_COLS, SLOT_ROWS } from "@/lib/constants";
+import { ARR_STATUSES, BRANCHES, CUTOFFS, SITE_EVENT_CATEGORIES, SITE_STATUSES, SLOT_COLS, SLOT_ROWS } from "@/lib/constants";
 import { errorMessage, int, oneOf, str, type ActionResult } from "@/lib/form";
 import { nextSiteCode, syncArrangements, recalcDueDates, syncSiteEvent } from "@/lib/sites";
 
@@ -47,6 +47,7 @@ export async function saveSite(fd: FormData): Promise<ActionResult> {
     notes: str(fd, "notes"),
     branch,
     status,
+    event_category: oneOf(str(fd, "event_category"), SITE_EVENT_CATEGORIES) ?? "施工",
     updated_by: u.id,
   };
 

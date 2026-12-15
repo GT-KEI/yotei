@@ -21,6 +21,7 @@ export type SiteRow = {
   billing_cutoff: string;
   notes: string;
   status: string;
+  event_category: string;
   updated_at: Date;
   done_count: number;
   total_count: number;
@@ -37,18 +38,18 @@ export const siteSelect = () => sql`
   from sites s
   left join methods m on m.id = s.method_id`;
 
-/** 現場の施工予定（カレンダーの「施工」）を現場情報に合わせて作成・更新する */
+/** 現場の予定（カレンダーの「施工」または「調査」）を現場情報に合わせて作成・更新する */
 export async function syncSiteEvent(db: Tx, siteId: number, userId: number) {
-  const [s] = await db<{ name: string; start_date: string; end_date: string; status: string; contractor: string | null }[]>`
-    select s.name, s.start_date, s.end_date, s.status, s.contractor
+  const [s] = await db<{ name: string; start_date: string; end_date: string; event_category: string; contractor: string | null }[]>`
+    select s.name, s.start_date, s.end_date, s.event_category, s.contractor
     from sites s where s.id = ${siteId}`;
   if (!s) return;
   const title = [s.contractor, s.name].filter(Boolean).join(" ");
   await db`
     insert into events (start_date, end_date, category, title, site_id, is_site_main, status, created_by, updated_by)
-    values (${s.start_date}, ${s.end_date}, '施工', ${title}, ${siteId}, true, '有効', ${userId}, ${userId})
+    values (${s.start_date}, ${s.end_date}, ${s.event_category}, ${title}, ${siteId}, true, '有効', ${userId}, ${userId})
     on conflict (site_id) where is_site_main do update set
-      start_date = excluded.start_date, end_date = excluded.end_date, title = excluded.title,
+      start_date = excluded.start_date, end_date = excluded.end_date, category = excluded.category, title = excluded.title,
       status = excluded.status, updated_by = excluded.updated_by, updated_at = now()`;
 }
 

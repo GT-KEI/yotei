@@ -26,7 +26,7 @@ export async function EventForm({ ev, back, readOnly }: { ev: EventValues; back?
         <div className="row">
           <label>区分 *
             {ev.is_site_main ? (
-              <input value="施工（現場と連動）" disabled />
+              <input value={`${ev.category}（現場と連動）`} title="区分は現場の基本情報で変更します" disabled />
             ) : (
               <select name="category" defaultValue={ev.category} required>
                 {CATEGORIES.map((c) => <option key={c}>{c}</option>)}

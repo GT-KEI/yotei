@@ -174,5 +174,10 @@ update sites set status = '準備中' where status = '受注前';
 update sites set status = '完了' where status = '中止';
 alter table sites add constraint sites_status_check check (status in ('準備中','施工中','請求待機','完了'));
 
+-- 現場の予定をスケジュールに出すときの区分（施工 / 調査）
+alter table sites add column if not exists event_category text not null default '施工';
+alter table sites drop constraint if exists sites_event_category_check;
+alter table sites add constraint sites_event_category_check check (event_category in ('施工','調査'));
+
 -- 未着手の手配は期限を空欄にする
 update arrangements set due_date = null where status = '未着手' and due_date is not null;

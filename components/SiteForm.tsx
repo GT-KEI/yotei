@@ -1,5 +1,5 @@
 import { sql } from "@/lib/db";
-import { BRANCHES, CUTOFFS, SITE_STATUSES, SLOT_COLS, SLOT_COUNT, SLOT_ROWS } from "@/lib/constants";
+import { BRANCHES, CUTOFFS, SITE_EVENT_CATEGORIES, SITE_STATUSES, SLOT_COLS, SLOT_COUNT, SLOT_ROWS } from "@/lib/constants";
 import { saveSite } from "@/app/actions/sites";
 import { ActionForm } from "./ActionForm";
 import { SiteDateFields } from "./SiteDateFields";
@@ -8,7 +8,7 @@ import { MethodField, type MethodOption } from "./MethodField";
 export type SiteValues = {
   id?: number; branch: string; name: string; contractor: string; contractor_person: string; method_id: number | null;
   spec: string; start_date: string; days: number; end_date: string; end_date_manual: boolean;
-  billing_cutoff: string; notes: string; status: string;
+  billing_cutoff: string; notes: string; status: string; event_category: string;
 };
 
 export async function SiteForm({ site, readOnly, billingOk, extra }: {
@@ -64,10 +64,15 @@ export async function SiteForm({ site, readOnly, billingOk, extra }: {
           <SiteDateFields start={site.start_date} end={site.end_date} days={site.days} />
         </div>
         <div className="row">
+          <label>スケジュール区分 *
+            <select name="event_category" defaultValue={site.event_category} title="スケジュールに表示する予定の区分">
+              {SITE_EVENT_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </label>
           <MethodField methods={methods} value={site.method_id} isNew={!site.id} />
         </div>
         <label>備考<textarea name="notes" rows={4} defaultValue={site.notes} placeholder="立会い時刻、試験日程、給水方法など（日程未定の場合は「日程未確定」）" /></label>
-        <p className="hint">完了日は開始日を変えると同じ日数だけずれます（施工日数とは連動しません）。保存すると、スケジュールの施工予定も更新されます。</p>
+        <p className="hint">完了日は開始日を変えると同じ日数だけずれます（施工日数とは連動しません）。保存すると、スケジュールの予定（施工または調査）も更新されます。</p>
         {(!readOnly || extra) && (
           <div className="btns">
             {!readOnly && <button className="btn primary">保存</button>}
